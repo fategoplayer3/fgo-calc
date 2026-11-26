@@ -2850,9 +2850,14 @@ function _extractPassiveBuffSum(sv, buffType) {
         const rawVal = +(sval.Value ?? sval.value ?? 0) || 0;
         if (!rawVal) continue;
         for (const buff of buffs) {
-          if (String(buff.type || '') === buffType) {
-            total += rawVal * 0.1;
-          }
+          if (String(buff.type || '') !== buffType) continue;
+          // カード色限定の効果 (ckSelfIndv に カード特性 4001=Arts / 4002=Buster / 4003=Quick 等) は除外する。
+          // NP・スター計算の 「NP獲得量バフ」 「スター発生率バフ」 欄は全カード共通の値なので、
+          // 色限定の効果を足すと他の色のカードにも乗ってしまう
+          // (例: 千利休 「融通無碍」 = QuickカードのNP獲得量アップ、 グレイ・リリィ、 ミス・クレーン 等)。
+          const ck = Array.isArray(buff.ckSelfIndv) ? buff.ckSelfIndv : [];
+          if (ck.some(t => { const id = +(t && t.id); return id >= 4000 && id < 4100; })) continue;
+          total += rawVal * 0.1;
         }
       }
     }
