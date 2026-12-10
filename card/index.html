@@ -550,5 +550,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(
 render();
 })();
 </script>
+<!-- アクセス解析 (GoatCounter、 ダメージ計算機と同じカウンタ)。
+     ページの読み込み完了 (load) 後に追加するので、 電波が悪くても表示や操作を遅らせない。
+     file:// で開いたときや通信できないときは送信されないだけ (エラーにはならない)。
+     記録パスは実際の URL (/fgo-calc/card/) に固定する。 -->
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://fategoplayer3.goatcounter.com/count');
+    s.setAttribute('data-goatcounter-settings', JSON.stringify({ path: location.pathname + location.search }));
+    document.body.appendChild(s);
+  }, 0);
+}, { once: true });
+</script>
 </body>
 </html>
