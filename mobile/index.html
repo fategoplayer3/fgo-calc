@@ -738,12 +738,37 @@ textarea{
   .card-link-icon { width: 22px; height: 17px; display: block; }
   /* 幅 380px 以下 (360px 級の Android・iPhone SE 等) はボタンが 1 つ増えた分ヘッダが窮屈になり、
      「データ管理」 などが 1 文字ずつ縦に折り返していたため、 間隔と左右の余白を詰める。 */
+  /* ── ヘッダのメニューボタン (データ管理 / 表示切替 / 画像保存) ─────────────
+     iPhone では文字が 2 行に折り返し、 高さ固定 (22px) の枠から 2 行目がはみ出していた。
+     枠を 2 行分の高さにして、 3 つとも同じ幅 (3 文字分) にそろえる。 改行位置は HTML 側の <br> で
+     「データ/管理」 「表示/切替」 「画像/保存」 に固定し、 各行を中央揃えにする。
+     iOS で文字が青くなるのも黒に統一。 画像保存中は 🔄 に変わるが、 幅は固定なのでヘッダが揺れない。
+     右の 2 ボタン (カード計算機 / PC 版) も同じ高さ 32px に揃える。 */
+  .topbar .menu-btn {
+    height: 32px !important;
+    width: calc(3em + 14px);
+    padding: 0 6px !important;
+    font-size: 11px !important;
+    line-height: 1.15;
+    color: #222;
+    white-space: nowrap;
+    text-align: center;
+  }
+  /* ボタンが 32px になったので、 開いたメニューもボタンの直下 (2px 下) から出す */
+  .topbar .dropdown { top: 34px; }
+  .topbar .card-link-btn,
+  .topbar .pc-link-btn { height: 32px; padding-top: 0; padding-bottom: 0; }
+  .topbar .card-link-icon { width: 24px; height: 19px; }
   @media (max-width: 380px) {
     .topbar { gap: 4px !important; padding: 4px 6px !important; }
-    .menu-btn { padding: 4px 6px !important; }
     .header-links { gap: 4px; }
-    .card-link-btn { padding: 0 5px; }
-    .pc-link-btn { padding: 4px 8px; }
+    .topbar .card-link-btn { padding: 0 5px; }
+    .topbar .pc-link-btn { padding: 0 7px; }
+  }
+  /* 320px 級 (iPhone SE 第1世代等) はさらにタイトルとボタンの余白を縮めて 1 行に収める */
+  @media (max-width: 340px) {
+    .topbar .title { font-size: 10px !important; margin-right: 0; }
+    .topbar .menu-btn { width: calc(3em + 8px); padding: 0 3px !important; }
   }
   .how-to-use {
     margin: 12px 6px 16px !important;
@@ -1322,7 +1347,7 @@ textarea{
         </div>
       </div>
       <div class="menu">
-        <button class="menu-btn" data-menu="data">データ管理</button>
+        <button class="menu-btn" data-menu="data">データ<br>管理</button>
         <div class="dropdown" id="data">
           <div class="drop-item" data-action="save">保存</div>
           <div class="drop-item" data-action="load">読込</div>
@@ -1334,7 +1359,7 @@ textarea{
         </div>
       </div>
       <div class="menu">
-        <button class="menu-btn" data-menu="display">表示切替</button>
+        <button class="menu-btn" data-menu="display">表示<br>切替</button>
         <div class="dropdown" id="display">
           <div class="drop-item" data-action="toggle-memo" id="toggleMemoItem">☐ メモ列を表示</div>
           <div class="drop-item" data-action="toggle-pos-buff" id="togglePosBuffItem">☐ 位置別追加バフを表示</div>
@@ -1345,7 +1370,7 @@ textarea{
              新しいタブで表示。 ユーザーは画像を長押しして「写真に保存」 等で保存可能。
              html2canvas ライブラリは初回押下時に CDN から動的ロードする (= 起動時負荷ゼロ)。 -->
         <button class="menu-btn" id="screenshotBtn" type="button"
-                title="計算結果を画像として保存" aria-label="計算結果を画像として保存">画像保存</button>
+                title="計算結果を画像として保存" aria-label="計算結果を画像として保存">画像<br>保存</button>
       </div>
       <!-- PC 版へのアイコンボタン (../ で親階層 = PC 版を指す。 同一 localStorage 共有で
            PC で「保存」 → モバイルで「読込」 状態同期可能)。
@@ -14491,7 +14516,10 @@ function _loadHtml2Canvas() {
 async function _captureCalcTable() {
   const btn = document.getElementById('screenshotBtn');
   if (!btn) return;
-  const origText = btn.textContent;
+  // ボタンの文言は 「画像<br>保存」 の 2 行なので innerHTML で保存・復元する。
+  // 初回の文言を dataset に保持し、 ✓/❌ 表示中に再度押されても元の文言を失わないようにする。
+  if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+  const origText = btn.dataset.origHtml;
   if (btn._flashTimerId) { clearTimeout(btn._flashTimerId); btn._flashTimerId = null; }
   btn.disabled = true;
   btn.textContent = '🔄';
@@ -14529,7 +14557,7 @@ async function _captureCalcTable() {
     btn.textContent = '❌';
     alert('画像を新しいタブで開けませんでした。\nブラウザのポップアップブロック設定を確認してください。');
     btn._flashTimerId = setTimeout(() => {
-      btn.textContent = origText;
+      btn.innerHTML = origText;
       btn.disabled = false;
       btn._flashTimerId = null;
     }, 2000);
@@ -14703,7 +14731,7 @@ async function _captureCalcTable() {
       scrollContainer.scrollLeft = _origScrollLeft;
     }
     btn._flashTimerId = setTimeout(() => {
-      btn.textContent = origText;
+      btn.innerHTML = origText;
       btn.disabled = false;
       btn._flashTimerId = null;
     }, 2000);
