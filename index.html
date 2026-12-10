@@ -750,7 +750,7 @@ textarea{
 /* ════════════════════════════════════════════════════════════════════════════
    カード配布確率計算機への誘導ボタン (ヘッダ右上、 モバイル版ボタンの左隣)
    別サイト扱いなので新しいタブで開く (target="_blank")。 アイコンは Q/A/B の
-   3 色のコマンドカードを扇状に並べたインライン SVG (絵文字は端末で絵柄が変わるため)。
+   3 色のコマンドカードを同じ大きさで扇状に並べたインライン SVG (3 枚とも隠れないよう重ねない) (絵文字は端末で絵柄が変わるため)。
    モバイル版ボタンより目立たないよう白系のボタンにして、 高さだけ揃える。
    ════════════════════════════════════════════════════════════════════════════ */
 .header-links { margin-left:auto; display:flex; align-items:center; gap:8px; }
@@ -781,7 +781,7 @@ textarea{
   transform: translateY(0);
   box-shadow: 0 1px 2px rgba(0,0,0,0.10), inset 0 1px 2px rgba(0,0,0,0.08);
 }
-.card-link-icon { width: 23px; height: 18px; flex: none; display: block; }
+.card-link-icon { width: 27px; height: 15px; flex: none; display: block; }
 
 /* ─────────────────────────────────────────────
    小画面 (iPhone 等の Mobile デバイスで PC 版を開いた場合) のヘッダ調整。
@@ -851,7 +851,7 @@ textarea{
            PC ⇔ モバイルで状態同期可能) -->
       <div class="menu header-links">
         <a href="card/" target="_blank" rel="noopener" class="card-link-btn" title="カード配布確率計算機を新しいタブで開く" aria-label="カード配布確率計算機を新しいタブで開く">
-          <svg class="card-link-icon" viewBox="0 0 26 20" aria-hidden="true" focusable="false"><g stroke="#fff" stroke-width="1.3" stroke-linejoin="round"><rect x="3.5" y="4" width="9" height="13.5" rx="1.8" fill="#2e9b4e" transform="rotate(-18 8 17.5)"/><rect x="18" y="4" width="9" height="13.5" rx="1.8" fill="#d23838" transform="rotate(18 13 17.5) translate(-9.5 0)"/><rect x="8.5" y="2" width="9" height="13.5" rx="1.8" fill="#2f6bd3"/></g></svg>
+          <svg class="card-link-icon" viewBox="0 2 28 15.5" aria-hidden="true" focusable="false"><g stroke="#fff" stroke-width="1.1" stroke-linejoin="round"><rect x="1.7" y="3.25" width="7.6" height="13" rx="1.5" fill="#2e9b4e" transform="rotate(-12 5.5 9.75)"/><rect x="10.2" y="3.25" width="7.6" height="13" rx="1.5" fill="#2f6bd3" transform="rotate(0 14 9.75)"/><rect x="18.7" y="3.25" width="7.6" height="13" rx="1.5" fill="#d23838" transform="rotate(12 22.5 9.75)"/></g></svg>
           <span class="card-link-text">カード計算機</span>
         </a>
         <a href="mobile/" class="mobile-link-btn" title="モバイル版で開く" aria-label="モバイル版を開く">
